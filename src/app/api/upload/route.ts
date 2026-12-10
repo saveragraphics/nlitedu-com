@@ -18,12 +18,16 @@ export async function POST(req: Request) {
       uploadPreset = "nlitedu_mobile_unsigned";
     }
 
-    const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
-    const resourceType = isPdf ? "raw" : "auto";
+    const isDocOrPdf =
+      file.type === "application/pdf" ||
+      file.type === "application/msword" ||
+      file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
+      /\.(pdf|doc|docx)$/i.test(file.name);
+    const resourceType = isDocOrPdf ? "raw" : "auto";
 
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
-    const blob = new Blob([buffer], { type: file.type || (isPdf ? "application/pdf" : "image/jpeg") });
+    const blob = new Blob([buffer], { type: file.type || (isDocOrPdf ? "application/octet-stream" : "image/jpeg") });
 
     // 1. Try unsigned upload with preset
     try {

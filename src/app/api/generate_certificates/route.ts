@@ -379,7 +379,7 @@ async function sendCertificateEmail(
           <div class="content">
             <div class="greeting">Dear ${studentName},</div>
             <p class="message-text">
-              Great job! You have successfully completed all the requirements for your ${certificateType === "workshop" ? "workshop" : "training and internship program"}. In recognition of your dedication and performance, your official certificate has been issued.
+              Great job! You have successfully completed all the requirements for your ${certificateType === "workshop" ? "workshop" : (certificateType === "internship_2week" ? "2-week training and internship program" : "training and internship program")}. In recognition of your dedication and performance, your official certificate has been issued.
             </p>
             <div class="details-card">
               <div class="detail-row">
@@ -408,7 +408,7 @@ async function sendCertificateEmail(
           <div class="footer">
             <p>© ${new Date().getFullYear()} NLITedu. All rights reserved.</p>
             <p>This is an automated delivery. Please do not reply directly to this email.</p>
-            <p style="margin-top: 15px; font-size: 10px; color: #cbd5e1;">System designed by <a href="https://saveragraphics.com" target="_blank" style="color: #94a3b8; text-decoration: underline;">SAVERAGRAPHICS</a> A Sindhura Group Company.</p>
+            <p style="margin-top: 15px; font-size: 10px; color: #94a3b8;">Email sent by <a href="https://saveragraphics.com" target="_blank" rel="noopener noreferrer" style="color: #64748b; font-weight: 600; text-decoration: underline;">Savera Graphics</a> email system</p>
           </div>
         </div>
       </body>
@@ -437,18 +437,29 @@ async function sendCertificateEmail(
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { adminId, adminPass, startDate, endDate, courseFilter, mode, studentQuery, sendEmail, certificateType = "internship", customIssueDate } = body;
+    const { adminId, adminPass, startDate, endDate, courseFilter, mode, studentQuery, sendEmail, certificateType = "internship", internshipDuration = "4weeks", customIssueDate } = body;
 
     // 1. Authenticate
-    const expectedId = (process.env.CERTIFICATE_ADMIN_ID || "").replace(/^["']|["']$/g, '');
-    const expectedPass = (process.env.CERTIFICATE_ADMIN_PASS || "").replace(/^["']|["']$/g, '');
+    const expectedId1 = (process.env.CERTIFICATE_ADMIN_ID || "").replace(/^["']|["']$/g, '');
+    const expectedPass1 = (process.env.CERTIFICATE_ADMIN_PASS || "").replace(/^["']|["']$/g, '');
+    const expectedId2 = (process.env.CERTIVA_ADMIN_ID || "").replace(/^["']|["']$/g, '');
+    const expectedPass2 = (process.env.CERTIVA_ADMIN_PASS || "").replace(/^["']|["']$/g, '');
 
-    if (!expectedId || !expectedPass || adminId !== expectedId || adminPass !== expectedPass) {
-      return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+    const corsHeaders = {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization",
+    };
+
+    const isValidUser1 = expectedId1 && expectedPass1 && adminId === expectedId1 && adminPass === expectedPass1;
+    const isValidUser2 = expectedId2 && expectedPass2 && adminId === expectedId2 && adminPass === expectedPass2;
+
+    if (!isValidUser1 && !isValidUser2) {
+      return NextResponse.json({ error: "Unauthorized." }, { status: 401, headers: corsHeaders });
     }
 
     if (!startDate || !endDate) {
-      return NextResponse.json({ error: "Missing start/end date." }, { status: 400 });
+      return NextResponse.json({ error: "Missing start/end date." }, { status: 400, headers: corsHeaders });
     }
 
     // 2. Fetch enrollments from database
@@ -556,8 +567,29 @@ export async function POST(req: Request) {
       }
     }
 
+    // Determine duration and template
+    const isTwoWeek =
+      internshipDuration === "2weeks" ||
+      internshipDuration === "2" ||
+      certificateType === "internship_2week" ||
+      certificateType === "2week";
+
+    const resolvedCertType =
+      certificateType === "workshop"
+        ? "workshop"
+        : (isTwoWeek ? "internship_2week" : "internship");
+
     // 3. Load template
-    const templateFileName = certificateType === "workshop" ? "certificate-workshop.png" : "certificate-template.png";
+    let templateFileName = "certificate-template.png";
+    if (certificateType === "workshop") {
+      templateFileName = "certificate-workshop.png";
+    } else if (isTwoWeek) {
+      templateFileName = fs.existsSync(path.join(process.cwd(), "public", "certificate-template-2week.png"))
+        ? "certificate-template-2week.png"
+        : "certificate-2week.png";
+    } else {
+      templateFileName = "certificate-template.png";
+    }
     const templatePath = path.join(process.cwd(), "public", templateFileName);
     if (!fs.existsSync(templatePath)) {
       return NextResponse.json(
@@ -593,7 +625,7 @@ export async function POST(req: Request) {
           startDate,
           endDate,
           certNumber,
-          certificateType,
+          resolvedCertType,
           customIssueDate
         );
 
@@ -613,6 +645,7 @@ export async function POST(req: Request) {
               pdf_url: cloudinaryUrl,
               issue_date: issueDate,
               issued_date: issueDate,
+              certificate_type: resolvedCertType,
             })
             .eq("certificate_number", certNumber)
             .select()
@@ -634,7 +667,7 @@ export async function POST(req: Request) {
               issue_date: issueDate,
               issued_date: issueDate,
               user_email: student.email || null,
-              certificate_type: certificateType,
+              certificate_type: resolvedCertType,
             })
             .select()
             .single();
@@ -651,7 +684,7 @@ export async function POST(req: Request) {
             student.course_title,
             certNumber,
             cloudinaryUrl,
-            certificateType
+            resolvedCertType
           );
         }
 
@@ -710,12 +743,12 @@ export async function POST(req: Request) {
       message,
       totalStudents: students.length,
       results,
-    });
+    }, { headers: corsHeaders });
   } catch (error: any) {
     console.error("Certificate generation error:", error);
     return NextResponse.json(
       { error: `Server error: ${error.message}` },
-      { status: 500 }
+      { status: 500, headers: { "Access-Control-Allow-Origin": "*" } }
     );
   }
 }
@@ -728,11 +761,22 @@ export async function GET(req: Request) {
   const adminPass = url.searchParams.get("adminPass");
 
   // Authenticate GET requests
-  const expectedId = (process.env.CERTIFICATE_ADMIN_ID || "").replace(/^["']|["']$/g, '');
-  const expectedPass = (process.env.CERTIFICATE_ADMIN_PASS || "").replace(/^["']|["']$/g, '');
+  const expectedId1 = (process.env.CERTIFICATE_ADMIN_ID || "").replace(/^["']|["']$/g, '');
+  const expectedPass1 = (process.env.CERTIFICATE_ADMIN_PASS || "").replace(/^["']|["']$/g, '');
+  const expectedId2 = (process.env.CERTIVA_ADMIN_ID || "").replace(/^["']|["']$/g, '');
+  const expectedPass2 = (process.env.CERTIVA_ADMIN_PASS || "").replace(/^["']|["']$/g, '');
 
-  if (!expectedId || !expectedPass || adminId !== expectedId || adminPass !== expectedPass) {
-    return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  const corsHeaders = {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
+  };
+
+  const isValidUser1 = expectedId1 && expectedPass1 && adminId === expectedId1 && adminPass === expectedPass1;
+  const isValidUser2 = expectedId2 && expectedPass2 && adminId === expectedId2 && adminPass === expectedPass2;
+
+  if (!isValidUser1 && !isValidUser2) {
+    return NextResponse.json({ error: "Unauthorized." }, { status: 401, headers: corsHeaders });
   }
 
   const action = url.searchParams.get("action");
@@ -750,7 +794,7 @@ export async function GET(req: Request) {
     }
 
     const uniqueCourses = [...new Set((data || []).map((d: any) => d.course_title).filter(Boolean))];
-    return NextResponse.json({ courses: uniqueCourses });
+    return NextResponse.json({ courses: uniqueCourses }, { headers: corsHeaders });
   }
 
   if (action === "certificates") {
@@ -765,7 +809,7 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: `Failed to fetch certificates: ${error.message}` }, { status: 500 });
     }
 
-    return NextResponse.json({ certificates: data || [] });
+    return NextResponse.json({ certificates: data || [] }, { headers: corsHeaders });
   }
 
   if (action === "enrollments") {
@@ -787,8 +831,19 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: `Failed to fetch enrollments: ${error.message}` }, { status: 500 });
     }
 
-    return NextResponse.json({ enrollments: data || [] });
+    return NextResponse.json({ enrollments: data || [] }, { headers: corsHeaders });
   }
 
-  return NextResponse.json({ error: "Invalid action parameter" }, { status: 400 });
+  return NextResponse.json({ error: "Invalid action parameter" }, { status: 400, headers: corsHeaders });
+}
+
+export async function OPTIONS() {
+  return new NextResponse(null, {
+    status: 200,
+    headers: {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization",
+    },
+  });
 }

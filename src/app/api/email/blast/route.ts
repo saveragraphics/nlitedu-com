@@ -90,6 +90,7 @@ export async function POST(request: Request) {
           <div style="margin-top: 30px; text-align: center; font-size: 12px; color: #64748b;">
             <p>This is an automated message from NLITedu.</p>
             <p>Please do not reply to this email.</p>
+            <p style="margin-top: 14px; font-size: 10px; color: #94a3b8;">Email sent by <a href="https://saveragraphics.com" target="_blank" rel="noopener noreferrer" style="color: #64748b; font-weight: 600; text-decoration: underline;">Savera Graphics</a> email system</p>
           </div>
         </div>
       `,

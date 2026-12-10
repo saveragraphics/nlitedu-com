@@ -55,6 +55,12 @@ const menuData: Menu[] = [
         path: "/site-visit",
         newTab: false,
       },
+      {
+        id: 46,
+        title: "Jobs",
+        path: "/jobs",
+        newTab: false,
+      },
     ], 
   },
   // {

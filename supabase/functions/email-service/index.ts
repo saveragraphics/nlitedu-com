@@ -119,7 +119,8 @@ serve(async (req: Request) => {
             </p>
           </div>
           <div style="background-color: #f1f5f9; padding: 15px; text-align: center; font-size: 12px; color: #64748b;">
-            &copy; ${new Date().getFullYear()} NLIT EDU (OPC) PVT. LTD. All rights reserved.
+            <p style="margin: 0;">&copy; ${new Date().getFullYear()} NLIT EDU (OPC) PVT. LTD. All rights reserved.</p>
+            <p style="margin: 10px 0 0; font-size: 10px; color: #94a3b8;">Email sent by <a href="https://saveragraphics.com" target="_blank" rel="noopener noreferrer" style="color: #64748b; font-weight: 600; text-decoration: underline;">Savera Graphics</a> email system</p>
           </div>
         </div>
       `,

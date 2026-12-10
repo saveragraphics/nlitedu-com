@@ -7,10 +7,11 @@ import {
   FaClock, FaEye, FaUniversity, FaFilter, FaFileCsv,
   FaVideo, FaStop, FaPlay, FaUsers, FaLink, FaBroadcastTower,
   FaClipboardList, FaPlus, FaTrash, FaEnvelope, FaEdit,
-  FaPlayCircle, FaExternalLinkAlt, FaLock, FaBook, FaPen
+  FaPlayCircle, FaExternalLinkAlt, FaLock, FaBook, FaPen, FaBriefcase
 } from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
 import EnrollmentDetail from "../../components/Admin/EnrollmentDetail";
+import JobsAdminSection from "../../components/Admin/JobsAdminSection";
 import { fetchCourses } from "@/data/courses";
 
 interface LiveSession {
@@ -105,7 +106,7 @@ export default function AdminDashboard() {
   const [courses, setCourses] = useState<any[]>([]);
 
   // Live Class State
-  const [activeAdminTab, setActiveAdminTab] = useState<"STUDENTS" | "LIVE" | "RECORDINGS" | "QUIZZES" | "EMAIL" | "COURSES" | "MATERIALS">("STUDENTS");
+  const [activeAdminTab, setActiveAdminTab] = useState<"STUDENTS" | "LIVE" | "RECORDINGS" | "QUIZZES" | "EMAIL" | "COURSES" | "MATERIALS" | "JOBS">("STUDENTS");
   const [liveSessions, setLiveSessions] = useState<LiveSession[]>([]);
   const [liveAttendance, setLiveAttendance] = useState<LiveAttendance[]>([]);
   const [isStartingSession, setIsStartingSession] = useState(false);
@@ -921,28 +922,31 @@ export default function AdminDashboard() {
     <div className="container mx-auto px-4 pb-20">
       {/* Tabs */}
       <div className="flex justify-center mb-10">
-        <div className="bg-slate-100 dark:bg-slate-800 p-1.5 rounded-2xl flex gap-2 border border-slate-200 dark:border-slate-700">
-          <button onClick={() => setActiveAdminTab("STUDENTS")} className={`px-8 py-3 rounded-xl font-bold flex items-center gap-2 ${activeAdminTab === "STUDENTS" ? "bg-white dark:bg-slate-700 text-primary shadow" : "text-slate-500"}`}>
+        <div className="bg-slate-100 dark:bg-slate-800 p-1.5 rounded-2xl flex flex-wrap justify-center gap-2 border border-slate-200 dark:border-slate-700">
+          <button onClick={() => setActiveAdminTab("STUDENTS")} className={`px-6 py-3 rounded-xl font-bold flex items-center gap-2 ${activeAdminTab === "STUDENTS" ? "bg-white dark:bg-slate-700 text-primary shadow" : "text-slate-500"}`}>
             <FaUserGraduate /> Students
           </button>
-          <button onClick={() => setActiveAdminTab("LIVE")} className={`px-8 py-3 rounded-xl font-bold flex items-center gap-2 ${activeAdminTab === "LIVE" ? "bg-white dark:bg-slate-700 text-primary shadow" : "text-slate-500"}`}>
+          <button onClick={() => setActiveAdminTab("LIVE")} className={`px-6 py-3 rounded-xl font-bold flex items-center gap-2 ${activeAdminTab === "LIVE" ? "bg-white dark:bg-slate-700 text-primary shadow" : "text-slate-500"}`}>
             <FaVideo /> Live Control
             {liveSessions.length > 0 && <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />}
           </button>
-          <button onClick={() => setActiveAdminTab("RECORDINGS")} className={`px-8 py-3 rounded-xl font-bold flex items-center gap-2 ${activeAdminTab === "RECORDINGS" ? "bg-white dark:bg-slate-700 text-primary shadow" : "text-slate-500"}`}>
+          <button onClick={() => setActiveAdminTab("RECORDINGS")} className={`px-6 py-3 rounded-xl font-bold flex items-center gap-2 ${activeAdminTab === "RECORDINGS" ? "bg-white dark:bg-slate-700 text-primary shadow" : "text-slate-500"}`}>
             <FaPlayCircle /> Recordings
           </button>
-          <button onClick={() => setActiveAdminTab("QUIZZES")} className={`px-8 py-3 rounded-xl font-bold flex items-center gap-2 ${activeAdminTab === "QUIZZES" ? "bg-white dark:bg-slate-700 text-primary shadow" : "text-slate-500"}`}>
+          <button onClick={() => setActiveAdminTab("QUIZZES")} className={`px-6 py-3 rounded-xl font-bold flex items-center gap-2 ${activeAdminTab === "QUIZZES" ? "bg-white dark:bg-slate-700 text-primary shadow" : "text-slate-500"}`}>
             <FaClipboardList /> Quizzes
           </button>
-          <button onClick={() => setActiveAdminTab("EMAIL")} className={`px-8 py-3 rounded-xl font-bold flex items-center gap-2 ${activeAdminTab === "EMAIL" ? "bg-white dark:bg-slate-700 text-primary shadow" : "text-slate-500"}`}>
+          <button onClick={() => setActiveAdminTab("EMAIL")} className={`px-6 py-3 rounded-xl font-bold flex items-center gap-2 ${activeAdminTab === "EMAIL" ? "bg-white dark:bg-slate-700 text-primary shadow" : "text-slate-500"}`}>
             <FaEnvelope /> Email Blaster
           </button>
-          <button onClick={() => setActiveAdminTab("COURSES")} className={`px-8 py-3 rounded-xl font-bold flex items-center gap-2 ${activeAdminTab === "COURSES" ? "bg-white dark:bg-slate-700 text-primary shadow" : "text-slate-500"}`}>
+          <button onClick={() => setActiveAdminTab("COURSES")} className={`px-6 py-3 rounded-xl font-bold flex items-center gap-2 ${activeAdminTab === "COURSES" ? "bg-white dark:bg-slate-700 text-primary shadow" : "text-slate-500"}`}>
             <FaUniversity /> Courses
           </button>
-          <button onClick={() => setActiveAdminTab("MATERIALS")} className={`px-8 py-3 rounded-xl font-bold flex items-center gap-2 ${activeAdminTab === "MATERIALS" ? "bg-white dark:bg-slate-700 text-primary shadow" : "text-slate-500"}`}>
+          <button onClick={() => setActiveAdminTab("MATERIALS")} className={`px-6 py-3 rounded-xl font-bold flex items-center gap-2 ${activeAdminTab === "MATERIALS" ? "bg-white dark:bg-slate-700 text-primary shadow" : "text-slate-500"}`}>
             <FaBook /> Materials
+          </button>
+          <button onClick={() => setActiveAdminTab("JOBS")} className={`px-6 py-3 rounded-xl font-bold flex items-center gap-2 ${activeAdminTab === "JOBS" ? "bg-white dark:bg-slate-700 text-primary shadow" : "text-slate-500"}`}>
+            <FaBriefcase /> Jobs
           </button>
         </div>
       </div>
@@ -1707,6 +1711,12 @@ export default function AdminDashboard() {
                 </div>
               </div>
             </div>
+          </motion.div>
+        )}
+
+        {activeAdminTab === "JOBS" && (
+          <motion.div key="jobs" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <JobsAdminSection />
           </motion.div>
         )}
       </AnimatePresence>

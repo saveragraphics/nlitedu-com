@@ -9,7 +9,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { FaUserCircle, FaSignOutAlt, FaUser } from "react-icons/fa";
-import { FiBookOpen, FiAward, FiBriefcase, FiTool, FiMapPin, FiArrowRight } from "react-icons/fi";
+import { FiBookOpen, FiAward, FiBriefcase, FiTool, FiMapPin, FiUserCheck, FiArrowRight } from "react-icons/fi";
 import type { IconType } from "react-icons";
 
 const serviceMeta: Record<string, { icon: IconType; desc: string }> = {
@@ -18,6 +18,7 @@ const serviceMeta: Record<string, { icon: IconType; desc: string }> = {
   "/internship": { icon: FiBriefcase, desc: "Real projects, real experience" },
   "/workshop": { icon: FiTool, desc: "Hands-on skill sessions" },
   "/site-visit": { icon: FiMapPin, desc: "Learn on actual work sites" },
+  "/jobs": { icon: FiUserCheck, desc: "Browse job openings & apply online" },
 };
 
 const Header = () => {

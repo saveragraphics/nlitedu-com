@@ -1,10 +1,25 @@
 import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
+import { sendJobApplicationConfirmationEmail } from "@/lib/jobEmail";
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const { type, studentName, studentEmail, courseTitle, orderId, certificateNumber, pdfUrl, certificateType = "internship" } = body;
+
+    if (type === "job_application") {
+      if (!body.application) {
+        return NextResponse.json({ error: "Missing application payload" }, { status: 400 });
+      }
+      const result = await sendJobApplicationConfirmationEmail(body.application, body.job);
+      if (!result.sent) {
+        return NextResponse.json(
+          { error: result.error || "Failed to send job application email" },
+          { status: 500 }
+        );
+      }
+      return NextResponse.json({ success: true, recipients: result.recipients });
+    }
 
     if (!studentName || !studentEmail || !courseTitle) {
       return NextResponse.json(
@@ -260,7 +275,7 @@ export async function POST(req: NextRequest) {
             <div class="footer">
               <p>© ${new Date().getFullYear()} NLITedu. All rights reserved.</p>
               <p>This is an automated delivery. Please do not reply directly to this email.</p>
-              <p style="margin-top: 15px; font-size: 10px; color: #cbd5e1;">System designed by <a href="https://saveragraphics.com" target="_blank" style="color: #94a3b8; text-decoration: underline;">SAVERAGRAPHICS</a> A Sindhura Group Company.</p>
+              <p style="margin-top: 15px; font-size: 10px; color: #94a3b8;">Email sent by <a href="https://saveragraphics.com" target="_blank" rel="noopener noreferrer" style="color: #64748b; font-weight: 600; text-decoration: underline;">Savera Graphics</a> email system</p>
             </div>
           </div>
         </body>
@@ -448,7 +463,7 @@ export async function POST(req: NextRequest) {
             <div class="footer">
               <p>© ${new Date().getFullYear()} NLITedu. All rights reserved.</p>
               <p>This is an automated delivery. Please do not reply directly to this email.</p>
-              <p style="margin-top: 15px; font-size: 10px; color: #cbd5e1;">System designed by <a href="https://saveragraphics.com" target="_blank" style="color: #94a3b8; text-decoration: underline;">SAVERAGRAPHICS</a> A Sindhura Group Company.</p>
+              <p style="margin-top: 15px; font-size: 10px; color: #94a3b8;">Email sent by <a href="https://saveragraphics.com" target="_blank" rel="noopener noreferrer" style="color: #64748b; font-weight: 600; text-decoration: underline;">Savera Graphics</a> email system</p>
             </div>
           </div>
         </body>
