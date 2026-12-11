@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Script from "next/script";
 import { useSearchParams } from "next/navigation";
-import { ChangeEvent, FormEvent, Suspense, useEffect, useState } from "react";
+import { ChangeEvent, FormEvent, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import confetti from "canvas-confetti";
 import {
   FaArrowLeft,
@@ -16,7 +16,6 @@ import {
   FaFileUpload,
   FaImage,
   FaPrint,
-  FaSignature,
   FaUser,
 } from "react-icons/fa";
 import { useAuth } from "@/context/AuthContext";
@@ -32,6 +31,103 @@ const INDIAN_STATES = [
   "Andaman and Nicobar Islands", "Chandigarh", "Dadra and Nagar Haveli and Daman and Diu",
   "Lakshadweep", "Delhi", "Puducherry", "Ladakh", "Jammu and Kashmir",
 ].sort();
+
+const BIHAR_GOVT_COLLEGES = [
+  "B.C.E BHAGALPUR",
+  "D.C.E DARBHANGA",
+  "G.E.C ARARIA",
+  "G.E.C ARWAL",
+  "G.E.C AURANGABAD",
+  "G.E.C BANKA",
+  "G.E.C BEGUSARAI",
+  "G.E.C BHOJPUR",
+  "G.E.C BUXAR",
+  "G.E.C GAYA",
+  "G.E.C GOPALGANJ",
+  "G.E.C JAMUI",
+  "G.E.C JEHANABAD",
+  "G.E.C KAIMUR",
+  "G.E.C KATIHAR",
+  "G.E.C KHAGARIA",
+  "G.E.C KISHANGANJ",
+  "G.E.C LAKHISARAI",
+  "G.E.C MADHEPURA",
+  "G.E.C MADHUBANI",
+  "G.E.C MUNGER",
+  "G.E.C MUZAFFARPUR",
+  "G.E.C NAWADA",
+  "G.E.C PURNEA",
+  "G.E.C SAHARSA",
+  "G.E.C SAMASTIPUR",
+  "G.E.C SARAN",
+  "G.E.C SHEIKHPURA",
+  "G.E.C SHEOHAR",
+  "G.E.C SIWAN",
+  "G.E.C SUPAUL",
+  "G.E.C VAISHALI",
+  "G.E.C WEST CHAMPARAN",
+  "L.J.P.I.T SARAN",
+  "M.C.E MOTIHARI",
+  "N.C.E NALANDA",
+  "N.S.I.T PATNA",
+  "G.P PATNA",
+  "N.G.P PATNA",
+  "G.W.P PATNA",
+  "G.P MUZAFFARPUR",
+  "G.W.P MUZAFFARPUR",
+  "G.P GAYA",
+  "G.P TEKARI",
+  "G.P BHAGALPUR",
+  "G.P DARBHANGA",
+  "G.P BARAUNI",
+  "G.P SAHARSA",
+  "G.P PURNEA",
+  "G.P KATIHAR",
+  "G.P MOTIHARI",
+  "G.P BETTIAH",
+  "G.P CHAPRA",
+  "G.P GOPALGANJ",
+  "G.P VAISHALI",
+  "G.P LAKHISARAI",
+  "G.P ASTHAWAN",
+  "G.P DEHRI-ON-SONE",
+  "G.P MADHUBANI",
+  "G.P SHEOHAR",
+  "G.P SITAMARHI",
+  "G.P SIWAN",
+  "G.P AURANGABAD",
+  "G.P ARARIA",
+  "G.P ARWAL",
+  "G.P BANKA",
+  "G.P BHOJPUR",
+  "G.P BUXAR",
+  "G.P JAMUI",
+  "G.P JEHANABAD",
+  "G.P KAIMUR",
+  "G.P KHAGARIA",
+  "G.P KISHANGANJ",
+  "G.P MADHEPURA",
+  "G.P MUNGER",
+  "G.P NAWADA",
+  "G.P SAMASTIPUR",
+  "G.P SHEIKHPURA",
+  "G.P SUPAUL",
+  "OTHER (in case college name not listed)",
+];
+
+const PASSING_YEAR_OPTIONS = [
+  "Appearing",
+  "2027",
+  "2026",
+  "2025",
+  "2024",
+  "2023",
+  "2022",
+  "2021",
+  "2020",
+  "2019",
+  "2018",
+];
 
 const MAX_RESUME_BYTES = 2 * 1024 * 1024; // 2 MB
 const MAX_IMAGE_BYTES = 1 * 1024 * 1024; // 1 MB
@@ -67,9 +163,32 @@ function JobApplyContent() {
 
   const [resumeFile, setResumeFile] = useState<File | null>(null);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
-  const [signatureFile, setSignatureFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
-  const [signaturePreview, setSignaturePreview] = useState<string | null>(null);
+  const [collegeSearch, setCollegeSearch] = useState("");
+  const [showCollegeDropdown, setShowCollegeDropdown] = useState(false);
+  const [selectedListCollege, setSelectedListCollege] = useState("");
+  const [passingYearSelect, setPassingYearSelect] = useState("");
+  const [customPassingYear, setCustomPassingYear] = useState("");
+  const collegeDropdownRef = useRef<HTMLDivElement>(null);
+
+  const filteredColleges = useMemo(() => {
+    const q = collegeSearch.trim().toLowerCase();
+    if (!q) return BIHAR_GOVT_COLLEGES;
+    return BIHAR_GOVT_COLLEGES.filter((c) => c.toLowerCase().includes(q));
+  }, [collegeSearch]);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        collegeDropdownRef.current &&
+        !collegeDropdownRef.current.contains(event.target as Node)
+      ) {
+        setShowCollegeDropdown(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const [submitting, setSubmitting] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<string | null>(null);
@@ -131,14 +250,14 @@ function JobApplyContent() {
     form.gender !== "" &&
     form.college_name.trim() !== "" &&
     form.course.trim() !== "" &&
+    form.passing_year.trim() !== "" &&
     form.address.trim() !== "" &&
     form.state.trim() !== "" &&
     form.pincode.trim() !== "" &&
     /^\d{10}$/.test(form.mobile.replace(/\D/g, "").slice(-10)) &&
     /\S+@\S+\.\S+/.test(form.email.trim()) &&
     resumeFile !== null &&
-    photoFile !== null &&
-    signatureFile !== null;
+    photoFile !== null;
 
   // Handle return from Cashfree checkout
   useEffect(() => {
@@ -238,24 +357,6 @@ function JobApplyContent() {
     setPhotoPreview(URL.createObjectURL(file));
   };
 
-  const handleSignatureChange = (e: ChangeEvent<HTMLInputElement>) => {
-    setError(null);
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (file.size > MAX_IMAGE_BYTES) {
-      setError("Signature file size must strictly be 1 MB or less.");
-      e.target.value = "";
-      return;
-    }
-    if (!/\.(jpg|jpeg|png|webp)$/i.test(file.name)) {
-      setError("Signature must be JPG, JPEG, PNG, or WEBP.");
-      e.target.value = "";
-      return;
-    }
-    setSignatureFile(file);
-    setSignaturePreview(URL.createObjectURL(file));
-  };
-
   const validate = () => {
     if (!selectedJob) return "Please select a job position.";
     if (!form.full_name.trim()) return "Please enter your full name.";
@@ -263,8 +364,9 @@ function JobApplyContent() {
     if (!form.mother_name.trim()) return "Please enter your mother's name.";
     if (!form.dob) return "Please select your date of birth.";
     if (!form.gender) return "Please select your gender.";
-    if (!form.college_name.trim()) return "Please enter your college/institute name.";
+    if (!form.college_name.trim()) return "Please select or enter your college/institute name.";
     if (!form.course.trim()) return "Please enter your course/qualification.";
+    if (!form.passing_year.trim()) return "Please select or enter your passing year.";
     if (!form.address.trim()) return "Please enter your full address.";
     if (!form.pincode.trim()) return "Please enter your pincode.";
     if (!/^\d{10}$/.test(form.mobile.replace(/\D/g, "").slice(-10))) {
@@ -275,7 +377,6 @@ function JobApplyContent() {
     }
     if (!resumeFile) return "Please upload your Resume (max 2 MB).";
     if (!photoFile) return "Please upload your Passport Photo (max 1 MB).";
-    if (!signatureFile) return "Please upload your Signature (max 1 MB).";
     return null;
   };
 
@@ -288,18 +389,15 @@ function JobApplyContent() {
       setError(validationErr);
       return;
     }
-    if (!selectedJob || !resumeFile || !photoFile || !signatureFile) return;
+    if (!selectedJob || !resumeFile || !photoFile) return;
 
     setSubmitting(true);
     try {
-      setUploadProgress("Uploading Resume (1/3)...");
+      setUploadProgress("Uploading Resume (1/2)...");
       const resume_url = await uploadToCloudinary(resumeFile);
 
-      setUploadProgress("Uploading Passport Photo (2/3)...");
+      setUploadProgress("Uploading Passport Photo (2/2)...");
       const photo_url = await uploadToCloudinary(photoFile);
-
-      setUploadProgress("Uploading Signature (3/3)...");
-      const signature_url = await uploadToCloudinary(signatureFile);
 
       setUploadProgress("Saving application details...");
 
@@ -313,7 +411,6 @@ function JobApplyContent() {
           ...form,
           resume_url,
           photo_url,
-          signature_url,
         }),
       });
 
@@ -486,11 +583,13 @@ function JobApplyContent() {
                   alt="Candidate Photo"
                   className="w-24 h-28 object-cover rounded-xl border border-slate-300 dark:border-slate-600 bg-white"
                 />
-                <img
-                  src={submittedApp.signature_url}
-                  alt="Candidate Signature"
-                  className="w-28 h-12 object-contain rounded-lg border border-slate-300 dark:border-slate-600 bg-white p-1"
-                />
+                {submittedApp.signature_url && (
+                  <img
+                    src={submittedApp.signature_url}
+                    alt="Candidate Signature"
+                    className="w-28 h-12 object-contain rounded-lg border border-slate-300 dark:border-slate-600 bg-white p-1"
+                  />
+                )}
               </div>
             </div>
 
@@ -764,19 +863,87 @@ function JobApplyContent() {
                 2. Academic / Course Details
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div>
+                <div className="relative" ref={collegeDropdownRef}>
                   <label className="block text-xs font-bold uppercase text-slate-500 mb-1.5">
                     College / Institute Name *
                   </label>
                   <input
                     type="text"
-                    name="college_name"
-                    value={form.college_name}
-                    onChange={handleChange}
-                    placeholder="e.g. G.P. Muzaffarpur / MIT Muzaffarpur"
-                    required
+                    value={collegeSearch}
+                    onFocus={() => setShowCollegeDropdown(true)}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setCollegeSearch(val);
+                      setShowCollegeDropdown(true);
+                      if (val !== selectedListCollege) {
+                        setSelectedListCollege("");
+                        setForm((prev) => ({ ...prev, college_name: "" }));
+                      }
+                    }}
+                    placeholder="Search or select your college..."
                     className="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-blue-600 dark:text-white"
                   />
+
+                  {showCollegeDropdown && (
+                    <div className="absolute z-30 mt-1.5 w-full max-h-60 overflow-y-auto rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl">
+                      {filteredColleges.length > 0 ? (
+                        filteredColleges.map((col) => (
+                          <button
+                            key={col}
+                            type="button"
+                            onClick={() => {
+                              setSelectedListCollege(col);
+                              setCollegeSearch(col);
+                              setShowCollegeDropdown(false);
+                              if (col.startsWith("OTHER")) {
+                                setForm((prev) => ({ ...prev, college_name: "" }));
+                              } else {
+                                setForm((prev) => ({ ...prev, college_name: col }));
+                              }
+                            }}
+                            className={`w-full text-left px-4 py-2.5 text-sm hover:bg-blue-50 dark:hover:bg-slate-800 transition ${
+                              col.startsWith("OTHER")
+                                ? "font-bold text-blue-600 dark:text-blue-400 border-t border-slate-100 dark:border-slate-800"
+                                : "text-slate-700 dark:text-slate-200"
+                            }`}
+                          >
+                            {col}
+                          </button>
+                        ))
+                      ) : (
+                        <div className="px-4 py-3 text-xs text-slate-500 flex items-center justify-between gap-2">
+                          <span>No matching college found.</span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const otherOpt = "OTHER (in case college name not listed)";
+                              setSelectedListCollege(otherOpt);
+                              setCollegeSearch(otherOpt);
+                              setShowCollegeDropdown(false);
+                              setForm((prev) => ({ ...prev, college_name: "" }));
+                            }}
+                            className="font-bold text-blue-600 hover:underline"
+                          >
+                            Select OTHER
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {selectedListCollege.startsWith("OTHER") && (
+                    <div className="mt-2.5">
+                      <input
+                        type="text"
+                        name="college_name"
+                        value={form.college_name}
+                        onChange={handleChange}
+                        placeholder="Enter your College / Institute full name *"
+                        required
+                        className="w-full p-3.5 rounded-xl bg-blue-50/40 dark:bg-slate-800 border border-blue-300 dark:border-blue-700 text-sm outline-none focus:border-blue-600 dark:text-white"
+                      />
+                    </div>
+                  )}
                 </div>
                 <div>
                   <label className="block text-xs font-bold uppercase text-slate-500 mb-1.5">
@@ -807,16 +974,48 @@ function JobApplyContent() {
                 </div>
                 <div>
                   <label className="block text-xs font-bold uppercase text-slate-500 mb-1.5">
-                    Passing Year / Current Semester
+                    Passing Year *
                   </label>
-                  <input
-                    type="text"
-                    name="passing_year"
-                    value={form.passing_year}
-                    onChange={handleChange}
-                    placeholder="e.g. 2026 / 6th Semester"
+                  <select
+                    value={passingYearSelect}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setPassingYearSelect(val);
+                      if (val === "Other") {
+                        setForm((prev) => ({ ...prev, passing_year: customPassingYear }));
+                      } else {
+                        setCustomPassingYear("");
+                        setForm((prev) => ({ ...prev, passing_year: val }));
+                      }
+                    }}
+                    required
                     className="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm outline-none focus:border-blue-600 dark:text-white"
-                  />
+                  >
+                    <option value="">-- Select Passing Year --</option>
+                    {PASSING_YEAR_OPTIONS.map((yr) => (
+                      <option key={yr} value={yr}>
+                        {yr}
+                      </option>
+                    ))}
+                    <option value="Other">Other (Mention Passing Year)</option>
+                  </select>
+
+                  {passingYearSelect === "Other" && (
+                    <div className="mt-2.5">
+                      <input
+                        type="text"
+                        value={customPassingYear}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setCustomPassingYear(val);
+                          setForm((prev) => ({ ...prev, passing_year: val }));
+                        }}
+                        placeholder="Mention passing year (e.g. 2017, 2028) *"
+                        required
+                        className="w-full p-3.5 rounded-xl bg-blue-50/40 dark:bg-slate-800 border border-blue-300 dark:border-blue-700 text-sm outline-none focus:border-blue-600 dark:text-white"
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -920,9 +1119,9 @@ function JobApplyContent() {
             {/* 4. Documents Upload */}
             <div>
               <h3 className="text-sm font-black uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-4">
-                4. Upload Documents (Resume, Photo & Signature)
+                4. Upload Documents (Resume & Photo)
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 {/* Resume <= 2 MB */}
                 <div className="p-4 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40">
                   <label className="block text-xs font-bold uppercase text-slate-700 dark:text-slate-200 mb-1 flex items-center gap-2">
@@ -969,33 +1168,6 @@ function JobApplyContent() {
                     </div>
                   )}
                 </div>
-
-                {/* Signature <= 1 MB */}
-                <div className="p-4 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/40">
-                  <label className="block text-xs font-bold uppercase text-slate-700 dark:text-slate-200 mb-1 flex items-center gap-2">
-                    <FaSignature className="text-blue-600" /> Signature *
-                  </label>
-                  <p className="text-[11px] text-slate-500 mb-3">JPG, PNG, WEBP • Max 1 MB</p>
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/jpg,image/png,image/webp"
-                    onChange={handleSignatureChange}
-                    required
-                    className="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
-                  />
-                  {signaturePreview && (
-                    <div className="mt-3 flex items-center gap-3">
-                      <img
-                        src={signaturePreview}
-                        alt="Signature preview"
-                        className="w-24 h-12 object-contain rounded-lg border border-slate-300 bg-white p-1"
-                      />
-                      <span className="text-xs font-semibold text-emerald-600">
-                        ✓ {(signatureFile!.size / 1024).toFixed(0)} KB
-                      </span>
-                    </div>
-                  )}
-                </div>
               </div>
             </div>
 
@@ -1008,7 +1180,7 @@ function JobApplyContent() {
                   </h4>
                   <p className="text-xs text-slate-500 mt-1">
                     {Number(selectedJob.application_fee) > 0 && !isFormComplete
-                      ? "Fill all required form details and upload Resume, Photo & Signature above to view the application fee and proceed to payment."
+                      ? "Fill all required form details and upload Resume & Photo above to view the application fee and proceed to payment."
                       : selectedJob.payment_link
                       ? "Complete the payment using the Pay button below, enter your transaction reference ID, and click Final Submit."
                       : Number(selectedJob.application_fee) > 0

@@ -49,7 +49,6 @@ export async function POST(req: Request) {
       [email, "Email Address"],
       [resume_url, "Resume"],
       [photo_url, "Photo"],
-      [signature_url, "Signature"],
     ];
 
     for (const [val, label] of requiredFields) {
@@ -129,7 +128,7 @@ export async function POST(req: Request) {
             skills_experience: skills_experience?.trim() || null,
             resume_url,
             photo_url,
-            signature_url,
+            signature_url: signature_url || "",
             application_fee: 0,
             payment_status: "FREE",
             payment_id: "FREE_APPLICATION",
@@ -194,7 +193,7 @@ export async function POST(req: Request) {
             skills_experience: skills_experience?.trim() || null,
             resume_url,
             photo_url,
-            signature_url,
+            signature_url: signature_url || "",
             application_fee: applicationFee,
             payment_status: refId ? "LINK_SUBMITTED" : "PENDING",
             payment_id: refId || "PAYMENT_LINK",
@@ -262,7 +261,7 @@ export async function POST(req: Request) {
           skills_experience: skills_experience?.trim() || null,
           resume_url,
           photo_url,
-          signature_url,
+          signature_url: signature_url || "",
           application_fee: applicationFee,
           payment_status: "PENDING",
           payment_id: orderId,

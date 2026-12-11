@@ -1075,7 +1075,7 @@ export default function JobsAdminSection() {
             </div>
 
             <div className="p-6 sm:p-8 space-y-6">
-              {/* Photo, Signature & Resume Header */}
+              {/* Photo & Resume Header */}
               <div className="flex flex-col sm:flex-row gap-6 items-start sm:items-center justify-between p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
                 <div className="flex items-center gap-5">
                   <a href={selectedApp.photo_url} target="_blank" rel="noopener noreferrer">
@@ -1085,16 +1085,18 @@ export default function JobsAdminSection() {
                       className="w-24 h-28 object-cover rounded-xl border border-slate-300 bg-white"
                     />
                   </a>
-                  <div>
-                    <p className="text-xs font-bold uppercase text-slate-400 mb-1">Signature</p>
-                    <a href={selectedApp.signature_url} target="_blank" rel="noopener noreferrer">
-                      <img
-                        src={selectedApp.signature_url}
-                        alt="Signature"
-                        className="w-36 h-14 object-contain rounded-lg border border-slate-300 bg-white p-1"
-                      />
-                    </a>
-                  </div>
+                  {selectedApp.signature_url && (
+                    <div>
+                      <p className="text-xs font-bold uppercase text-slate-400 mb-1">Signature</p>
+                      <a href={selectedApp.signature_url} target="_blank" rel="noopener noreferrer">
+                        <img
+                          src={selectedApp.signature_url}
+                          alt="Signature"
+                          className="w-36 h-14 object-contain rounded-lg border border-slate-300 bg-white p-1"
+                        />
+                      </a>
+                    </div>
+                  )}
                 </div>
 
                 <div className="flex flex-wrap gap-2">

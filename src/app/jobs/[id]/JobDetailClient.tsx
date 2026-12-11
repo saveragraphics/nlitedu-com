@@ -268,7 +268,7 @@ export default function JobDetailClient({
                 <FaCheckCircle /> Required Documents to Apply:
               </p>
               <p>
-                Resume / CV (PDF/DOC up to 2 MB), Passport Photograph (up to 1 MB), and Candidate Signature (up to 1 MB).
+                Resume / CV (PDF/DOC up to 2 MB) and Passport Photograph (up to 1 MB).
               </p>
             </div>
 

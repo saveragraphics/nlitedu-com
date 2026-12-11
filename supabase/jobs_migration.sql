@@ -49,7 +49,7 @@ CREATE TABLE IF NOT EXISTS public.job_applications (
   skills_experience TEXT,
   resume_url TEXT NOT NULL,
   photo_url TEXT NOT NULL,
-  signature_url TEXT NOT NULL,
+  signature_url TEXT,
   application_fee NUMERIC DEFAULT 0,
   payment_status TEXT DEFAULT 'PENDING',
   payment_id TEXT,

@@ -490,7 +490,7 @@ export default function JobsPage() {
                 <p className="font-bold flex items-center gap-1.5">
                   <FaCheckCircle /> Required Documents for Online Application:
                 </p>
-                <p>Resume / CV (PDF/DOC up to 2 MB), Passport Photo (up to 1 MB), Signature (up to 1 MB).</p>
+                <p>Resume / CV (PDF/DOC up to 2 MB), Passport Photo (up to 1 MB).</p>
               </div>
 
               <div className="flex flex-wrap gap-3">
